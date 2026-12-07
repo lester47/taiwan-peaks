@@ -111,21 +111,23 @@ window.mountPeakBackup = function ({ db, all, broadcast }) {
     const database=await db();
     return new Promise((resolve,reject)=>{
       const tx=database.transaction('peaks','readwrite'), store=tx.objectStore('peaks');
-      let checking=true, failure;
-      function keepAlive() { if(checking)store.count().onsuccess=keepAlive; }
+      let writes=null, failure;
+      function nextRequest() {
+        if (failure) { tx.abort(); return; }
+        if (writes===null) { store.count().onsuccess=nextRequest; return; }
+        try { for (const row of writes) store.put(row); }
+        catch(e) { failure=e; tx.abort(); }
+      }
       tx.oncomplete=resolve;
       tx.onabort=()=>reject(failure||tx.error||Error('寫入失敗。'));
       const request=store.getAll();
       request.onsuccess=async()=>{
-        keepAlive();
+        nextRequest();
         try {
           const fresh=await serialize(request.result);
           requireValue(JSON.stringify(fresh)===JSON.stringify(p.old),'本機資料已變動，請重新選檔預覽。');
-          const result=plan(request.result,p.incoming,fresh,p.source,replace);
-          // Put from an IndexedDB success callback, where the transaction is active.
-          store.count().onsuccess=()=>{try{for(const row of result.writes)store.put(row);}catch(e){failure=e;tx.abort();}};
-        } catch(e){failure=e;tx.abort();}
-        finally{checking=false;}
+          writes=plan(request.result,p.incoming,fresh,p.source,replace).writes;
+        } catch(e){failure=e;}
       };
     });
   }
