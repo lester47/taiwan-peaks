@@ -119,12 +119,17 @@
     installed=true;
     let rows=[],available=true;
     try{rows=await all()}catch{available=false;}
-    broadcast(rows);
+    if(available)broadcast(rows);else window.dispatchEvent(new CustomEvent('my-peaks:changed',{detail:null}));
     if(!available&&$('#my-peaks-total'))$('#my-peaks-total').textContent='此瀏覽器無法儲存個人紀錄';
     const lookup=new Map(rows.map(r=>[r.n,r]));
     for(const el of document.querySelectorAll('article[id^="item-"]')){let n=Number(el.id.slice(5));if(valid(n))mount(el,n,lookup.get(n),available)}
   }
   window.addEventListener('pagehide',e=>{if(!e.persisted){urls.forEach(URL.revokeObjectURL);urls=[]}});
   window.addEventListener('pageshow',async e=>{if(e.persisted){location.reload()}});
+  // An article may have updated the shared journal in another tab.
+  window.addEventListener('focus',async()=>{
+    if(!document.getElementById('atlas'))return;
+    try{broadcast(await all())}catch{window.dispatchEvent(new CustomEvent('my-peaks:changed',{detail:null}))}
+  });
   init();
 })();
