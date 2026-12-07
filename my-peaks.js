@@ -131,5 +131,11 @@
     if(!document.getElementById('atlas'))return;
     try{broadcast(await all())}catch{window.dispatchEvent(new CustomEvent('my-peaks:changed',{detail:null}))}
   });
+  if (document.querySelector('article[id^="item-"]')) {
+    const notes = document.createElement('script');
+    notes.src = 'field-notes.js';
+    document.head.append(notes);
+  }
+  if(window.mountPeakBackup)window.mountPeakBackup({db,all,broadcast});
   init();
 })();
