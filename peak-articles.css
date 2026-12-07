@@ -1,0 +1,30 @@
+
+main article[id^="item-"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin: 2.5rem auto;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  scroll-margin-block-start: 1rem;
+  overflow-wrap: anywhere;
+}
+article[id^="item-"] > h2 { width: fit-content; max-width: 100%; }
+article[id^="item-"]:focus { outline: none; }
+article[id^="item-"]:focus-visible > h2 {
+  outline: 3px solid #90521c;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+article[id^="item-"] > figure { max-width: 38rem; margin: 1.25rem 0; }
+article[id^="item-"] > figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 26rem;
+}
+article figcaption { margin-top: .5rem; }
+article audio, article input, article label { max-width: 100%; box-sizing: border-box; }
+article .journal-bar label { flex-wrap: wrap; }
+article .journal input[type="date"] { min-width: 0; }
+article .journal-photos { grid-template-columns: repeat(auto-fit,minmax(min(104px,100%),1fr)); }
