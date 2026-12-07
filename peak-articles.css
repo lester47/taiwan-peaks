@@ -28,3 +28,8 @@ article audio, article input, article label { max-width: 100%; box-sizing: borde
 article .journal-bar label { flex-wrap: wrap; }
 article .journal input[type="date"] { min-width: 0; }
 article .journal-photos { grid-template-columns: repeat(auto-fit,minmax(min(104px,100%),1fr)); }
+
+.field-notes { margin: 1rem 0; padding: .8rem 1rem; background: #edf3ea; border-inline-start: .22rem solid #597760; }
+.field-notes h3, .field-notes dl { margin: 0; }
+.field-notes dt { font-weight: 700; margin-top: .45rem; }
+.field-notes dd { margin: 0; overflow-wrap: anywhere; }
